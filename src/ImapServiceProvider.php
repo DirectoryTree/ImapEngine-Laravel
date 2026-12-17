@@ -15,7 +15,7 @@ class ImapServiceProvider extends ServiceProvider
     {
         $this->mergeConfigFrom(__DIR__.'/../config/imap.php', 'imap');
 
-        $this->app->singleton(ImapManager::class, function () {
+        $this->app->scoped(ImapManager::class, function () {
             return new ImapManager(config('imap', []));
         });
 
