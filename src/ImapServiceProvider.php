@@ -4,7 +4,6 @@ namespace DirectoryTree\ImapEngine\Laravel;
 
 use DirectoryTree\ImapEngine\Laravel\Support\Loop;
 use DirectoryTree\ImapEngine\Laravel\Support\LoopInterface;
-use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\ServiceProvider;
 
 class ImapServiceProvider extends ServiceProvider
@@ -14,14 +13,8 @@ class ImapServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        $this->app->singleton(ImapManager::class, function () {
+        $this->app->scoped(ImapManager::class, function () {
             return new ImapManager(config('imap', []));
-        });
-
-        $this->app->rebinding('app', function (Application $app) {
-            if ($app !== $this->app && $app->resolved(ImapManager::class)) {
-                $app->instance(ImapManager::class, clone $app->make(ImapManager::class));
-            }
         });
 
         $this->app->bind(LoopInterface::class, Loop::class);

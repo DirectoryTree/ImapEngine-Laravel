@@ -27,16 +27,6 @@ class ImapManager
     }
 
     /**
-     * Give the cloned manager independent mailbox instances.
-     */
-    public function __clone(): void
-    {
-        foreach ($this->mailboxes as $name => $mailbox) {
-            $this->mailboxes[$name] = clone $mailbox;
-        }
-    }
-
-    /**
      * Get a mailbox instance.
      */
     public function mailbox(string $name): MailboxInterface
