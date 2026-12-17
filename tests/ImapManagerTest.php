@@ -67,3 +67,19 @@ it('registers and retrieves a new mailbox', function () {
     expect($mailbox)->toBeInstanceOf(MailboxInterface::class);
     expect($mailbox)->toBeInstanceOf(Mailbox::class);
 });
+
+it('keeps registered mailboxes independent when the application is cloned', function () {
+    $manager = app(ImapManager::class);
+    $manager->register('work', ['host' => 'imap.example.com']);
+
+    $first = clone app();
+    $first->instance('app', $first);
+    $mailbox = $first->make(ImapManager::class)->mailbox('work');
+    $first->make(ImapManager::class)->register('work', ['host' => 'first.example.com']);
+
+    $second = clone app();
+    $second->instance('app', $second);
+
+    expect($second->make(ImapManager::class)->mailbox('work'))->not->toBe($mailbox)
+        ->config('host')->toBe('imap.example.com');
+});
