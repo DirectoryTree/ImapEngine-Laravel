@@ -1,5 +1,6 @@
 <?php
 
+use DirectoryTree\ImapEngine\Collections\MessageCollection;
 use DirectoryTree\ImapEngine\Laravel\Facades\Imap;
 use DirectoryTree\ImapEngine\Testing\FakeFolder;
 use DirectoryTree\ImapEngine\Testing\FakeMailbox;
@@ -39,6 +40,14 @@ it('can fake a mailbox with custom configuration', function () {
     expect($fake->config('username'))->toBe('fake@example.com');
 });
 
+it('can fake mailbox capabilities using the v2 capability collection', function () {
+    $fake = Imap::fake('default', capabilities: ['IMAP4rev1', 'IDLE', 'CONDSTORE']);
+
+    expect($fake->capabilities()->supports('IDLE'))->toBeTrue();
+    expect($fake->capabilities()->supports('CONDSTORE'))->toBeTrue();
+    expect($fake->capabilities()->supports('QRESYNC'))->toBeFalse();
+});
+
 it('can fake a mailbox with folders', function () {
     $inbox = new FakeFolder('inbox', ['\\HasNoChildren']);
     $sent = new FakeFolder('sent', ['\\HasNoChildren']);
@@ -57,7 +66,7 @@ it('can fake a mailbox with folders', function () {
 it('can fake a mailbox with messages', function () {
     $message = new FakeMessage(1, ['\\Seen'], 'From: test@example.com\r\nSubject: Test Email\r\n\r\nThis is a test email.');
 
-    $inbox = new FakeFolder('inbox', ['\\HasNoChildren'], [$message]);
+    $inbox = new FakeFolder('inbox', ['\\HasNoChildren'], new MessageCollection([$message]));
 
     $fake = Imap::fake('default', [], [$inbox]);
 
@@ -75,9 +84,9 @@ it('can append messages to a fake mailbox folder', function () {
     $fake = Imap::fake('default', [], [$inbox]);
 
     $messageContent = "From: sender@example.com\r\nTo: recipient@example.com\r\nSubject: Test Subject\r\n\r\nTest message body";
-    $uid = $fake->inbox()->messages()->append($messageContent);
+    $result = $fake->inbox()->messages()->append($messageContent);
 
-    expect($uid)->toBe(1);
+    expect($result->uid())->toBe(1);
 
     $messages = $fake->inbox()->messages();
 
@@ -91,7 +100,7 @@ it('can delete messages from a fake mailbox folder', function () {
     $message2 = new FakeMessage(2, ['\\Seen'], 'Message 2');
     $message3 = new FakeMessage(3, ['\\Seen'], 'Message 3');
 
-    $inbox = new FakeFolder('inbox', ['\\HasNoChildren'], [$message1, $message2, $message3]);
+    $inbox = new FakeFolder('inbox', ['\\HasNoChildren'], new MessageCollection([$message1, $message2, $message3]));
 
     $fake = Imap::fake('default', [], [$inbox]);
 

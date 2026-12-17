@@ -17,7 +17,7 @@
     ],
     "require": {
         "php": "^8.2",
-        "directorytree/imapengine": "^1.22.3",
+        "directorytree/imapengine": "2.0.x-dev",
         "illuminate/contracts": "^12.0|^13.0"
     },
     "require-dev": {
