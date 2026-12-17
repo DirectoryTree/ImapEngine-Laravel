@@ -21,6 +21,11 @@
 
 ---
 
+## Requirements
+
+- Laravel 12 with PHP 8.2 or later
+- Laravel 13 with PHP 8.3 or later
+
 ## Installation
 
 Install the package with Composer:
