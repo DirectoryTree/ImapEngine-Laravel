@@ -24,11 +24,11 @@ class ConfigureIdleQuery
         }
 
         if (in_array('body', $this->with)) {
-            $query->with(MessageData::text()->peek());
+            $query->with(MessageData::text());
         }
 
         if (in_array('headers', $this->with)) {
-            $query->with(MessageData::headers()->peek());
+            $query->with(MessageData::headers());
         }
 
         return $query;

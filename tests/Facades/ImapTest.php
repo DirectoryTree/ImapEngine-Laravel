@@ -1,5 +1,6 @@
 <?php
 
+use DirectoryTree\ImapEngine\Collections\MessageCollection;
 use DirectoryTree\ImapEngine\Laravel\Facades\Imap;
 use DirectoryTree\ImapEngine\Testing\FakeFolder;
 use DirectoryTree\ImapEngine\Testing\FakeMailbox;
@@ -65,7 +66,7 @@ it('can fake a mailbox with folders', function () {
 it('can fake a mailbox with messages', function () {
     $message = new FakeMessage(1, ['\\Seen'], 'From: test@example.com\r\nSubject: Test Email\r\n\r\nThis is a test email.');
 
-    $inbox = new FakeFolder('inbox', ['\\HasNoChildren'], [$message]);
+    $inbox = new FakeFolder('inbox', ['\\HasNoChildren'], new MessageCollection([$message]));
 
     $fake = Imap::fake('default', [], [$inbox]);
 
@@ -99,7 +100,7 @@ it('can delete messages from a fake mailbox folder', function () {
     $message2 = new FakeMessage(2, ['\\Seen'], 'Message 2');
     $message3 = new FakeMessage(3, ['\\Seen'], 'Message 3');
 
-    $inbox = new FakeFolder('inbox', ['\\HasNoChildren'], [$message1, $message2, $message3]);
+    $inbox = new FakeFolder('inbox', ['\\HasNoChildren'], new MessageCollection([$message1, $message2, $message3]));
 
     $fake = Imap::fake('default', [], [$inbox]);
 

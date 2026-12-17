@@ -2,6 +2,7 @@
 
 namespace DirectoryTree\ImapEngine\Laravel\Tests;
 
+use DirectoryTree\ImapEngine\Collections\MessageCollection;
 use DirectoryTree\ImapEngine\Exceptions\ImapConnectionClosedException;
 use DirectoryTree\ImapEngine\Exceptions\ImapConnectionFailedException;
 use DirectoryTree\ImapEngine\Exceptions\ImapConnectionTimedOutException;
@@ -46,9 +47,9 @@ it('can watch mailbox', function () {
     ]);
 
     Imap::fake('test', folders: [
-        new FakeFolder('inbox', messages: [
+        new FakeFolder('inbox', messages: new MessageCollection([
             $message = new FakeMessage(uid: 1),
-        ]),
+        ])),
     ]);
 
     App::bind(LoopInterface::class, LoopFake::class);
@@ -72,9 +73,9 @@ it('can watch mailbox using method', function (string $method) {
     ]);
 
     Imap::fake('test', folders: [
-        new FakeFolder('inbox', messages: [
+        new FakeFolder('inbox', messages: new MessageCollection([
             $message = new FakeMessage(uid: 1),
-        ]),
+        ])),
     ]);
 
     App::bind(LoopInterface::class, LoopFake::class);
@@ -211,7 +212,7 @@ it('does not retry listener failures', function (string $method, string $excepti
     Config::set('imap.mailboxes.test', []);
 
     Imap::fake('test', folders: [
-        new FakeFolder('inbox', messages: [new FakeMessage(uid: 1)]),
+        new FakeFolder('inbox', messages: new MessageCollection([new FakeMessage(uid: 1)])),
     ]);
 
     $failure = new $exception('Connection unavailable: message no longer exists');
